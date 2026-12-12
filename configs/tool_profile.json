@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "model_family": "kimi",
+  "agent_runtime": "opencode",
+  "interface": "python_cli",
+  "task_mode": "existing_query_annotation",
+  "coordinate_system": "rgb_pixel_half_open_xyxy",
+  "model_execution": "external_agent",
+  "invoke": "python tools/<name>.py ...   |   python tools/core/<name>.py ...",
+  "tools": {
+    "core": [
+      "core/prepare_tasks.py",
+      "core/make_views.py",
+      "core/crop_image.py",
+      "core/draw_boxes.py",
+      "core/geometry.py",
+      "core/modality_stats.py",
+      "core/validate_annotations.py",
+      "core/export_annotations.py"
+    ],
+    "specialized": {
+      "classify_query.py": [
+        "route-query"
+      ],
+      "part_crop.py": [
+        "s-part"
+      ],
+      "relation_region.py": [
+        "s-anchor"
+      ],
+      "mark_candidates.py": [
+        "s-rank",
+        "s-group"
+      ],
+      "rank_boxes.py": [
+        "s-rank"
+      ],
+      "tile_views.py": [
+        "s-rank",
+        "s-small"
+      ],
+      "union_boxes.py": [
+        "s-group"
+      ],
+      "depth_order.py": [
+        "s-modal",
+        "s-rank"
+      ],
+      "thermal_contrast.py": [
+        "s-modal"
+      ],
+      "sibling_overlay.py": [
+        "s-sibling"
+      ],
+      "flip_view.py": [
+        "qc-review"
+      ],
+      "submit_answer.py": [
+        "ground-core"
+      ],
+      "submit_verdict.py": [
+        "qc-judge"
+      ],
+      "submit_query.py": [
+        "q-author",
+        "q-rewrite"
+      ],
+      "render_overlay.py": [
+        "qc-screen"
+      ],
+      "grid_crop.py": [
+        "qc-screen",
+        "qc-verify-fix",
+        "s-small"
+      ],
+      "review_render.py": [
+        "qc-verify-fix"
+      ],
+      "contact_sheet.py": [
+        "qc-screen"
+      ],
+      "submit_finding.py": [
+        "qc-screen"
+      ],
+      "decide_fix.py": [
+        "qc-verify-fix"
+      ]
+    }
+  },
+  "invariants": [
+    "the dataset is read-only; every output goes to a new path outside it",
+    "coordinates are produced by tools; the agent never converts or restores coordinates by hand",
+    "infrared and depth are unregistered; they rank or verify candidates, never produce boxes",
+    "results are written only through submit_answer.py, submit_query.py, submit_verdict.py, submit_finding.py and decide_fix.py; the submission file only through orchestrator/fix_ledger.py",
+    "a record may only claim to have viewed a modality the runtime actually showed; mismatches are flagged and routed to the hard-sample stage"
+  ],
+  "record_format": {
+    "worker_record": "[<worker>] <entry_id> status=<status>\nquery: <text>\nbbox: [x1,y1,x2,y2]|None\n{facts, boundary, evidence_en, modality_roles{depth,infrared,visible}}",
+    "statuses": [
+      "candidate",
+      "reviewed",
+      "pending_review",
+      "unresolved",
+      "deferred",
+      "withheld",
+      "withdrawn"
+    ],
+    "screen_list_line": "<n>. <entry_id> bbox=[x1,y1,x2,y2]: <query>",
+    "modality_roles_entry": {
+      "available": "bool, from the dataset record",
+      "viewed": "bool|null, written by the runtime (null when the runtime cannot attest)",
+      "attested": "bool",
+      "role": "text written by the agent",
+      "limitations": "fixed text per modality",
+      "claim_mismatch": "true when role text claims a look the runtime never showed"
+    }
+  }
+}

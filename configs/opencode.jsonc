@@ -1,0 +1,52 @@
+// KAgent 运行配置。字段按 OpenCode V2 配置文档编写；
+// provider 段的写法随 OpenCode 版本变化，部署前用 `opencode --version` 对照官方文档核对。
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Kimi K3 走 Moonshot 的 OpenAI 兼容接口，密钥只从环境变量读取
+  "provider": {
+    "moonshot": {
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "https://api.moonshot.cn/v1",
+        "apiKey": "{env:KIMI_API_KEY}"
+      },
+      "models": {
+        "kimi-k3": { "name": "Kimi K3", "options": { "temperature": 0 } }
+      }
+    }
+  },
+  "model": "moonshot/kimi-k3",
+
+  // 专用 Skill 库：只加载本项目的 Skill，不搜索全局目录里的其他 Skill
+  "skills": [".opencode/skills"],
+
+  // 全局权限：先全部拒绝，再按需放行。最后一条匹配的规则生效。
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "deny" },
+
+    // 只读：允许查看数据集、工具输出和 Skill 附带文件
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+
+    // 只允许运行本项目的 Python 工具；任意其他命令一律拒绝
+    { "action": "shell", "resource": "python tools/*", "effect": "allow" },
+    { "action": "shell", "resource": "python -I tools/*", "effect": "allow" },
+
+    // 只允许加载本项目的 Skill
+    { "action": "skill", "resource": "*", "effect": "allow" },
+
+    // 文件写入：只允许在运行目录里写候选框等中间 JSON；
+    // 结果文件只能经 submit_answer.py / submit_verdict.py 追加，禁止直接编辑
+    { "action": "edit", "resource": "*", "effect": "deny" },
+    { "action": "edit", "resource": "*runs/*", "effect": "allow" },
+    { "action": "edit", "resource": "*answers.jsonl", "effect": "deny" },
+    { "action": "edit", "resource": "*verdicts.jsonl", "effect": "deny" },
+
+    // 明确禁止：联网、开子代理、向人提问（无人值守）
+    { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "subagent", "resource": "*", "effect": "deny" },
+    { "action": "question", "resource": "*", "effect": "deny" }
+  ]
+}

@@ -1,0 +1,22 @@
+# Only source and public configuration belong here.
+*
+!*/
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/verify.py
+!/src/**/*.py
+!/src/**/*.sh
+!/configs/agents/*.md
+!/configs/skills/*/SKILL.md
+!/configs/opencode.jsonc
+!/configs/tool_profile.json
+**/__pycache__/
+**/.venv/
+**/.env*
+**/.opencode/
+**/work/
+**/logs/
+**/models/
+**/runs/
+**/data/
