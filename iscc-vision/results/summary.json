@@ -1,0 +1,38 @@
+{
+  "regular": {
+    "start": 90000,
+    "n": 300,
+    "card": 300,
+    "boxes": 900,
+    "matched": 900,
+    "classified": 900,
+    "colors": 900,
+    "success": 300,
+    "wrong": 0,
+    "abstain": 0
+  },
+  "stress": {
+    "start": 90000,
+    "n": 300,
+    "card": 300,
+    "boxes": 900,
+    "matched": 900,
+    "classified": 894,
+    "colors": 900,
+    "success": 292,
+    "wrong": 0,
+    "abstain": 8
+  },
+  "rgb": {
+    "start": 90000,
+    "n": 300,
+    "card": 300,
+    "boxes": 900,
+    "matched": 900,
+    "classified": 900,
+    "colors": 900,
+    "success": 300,
+    "wrong": 0,
+    "abstain": 0
+  }
+}
